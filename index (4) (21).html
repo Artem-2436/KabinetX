@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#030408">
+<title>Xcortex ID</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{--line:rgba(255,255,255,.12);--glass:rgba(255,255,255,.045);--mut:#949bae;--acc:255,255,255;--spring:cubic-bezier(.34,1.56,.64,1)}
+body{background:#030408;color:#f3f5fb;font:15px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,sans-serif;height:100vh;height:100dvh;overflow:hidden}
+body[data-theme="theme_violet"]{--acc:176,130,255}
+body[data-theme="theme_cyan"]{--acc:80,220,255}
+body[data-theme="theme_gold"]{--acc:255,203,92}
+#stars{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
+[hidden]{display:none!important}
+button,input,textarea,select{font:inherit;color:inherit;outline:none}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{box-shadow:0 0 0 2px rgba(var(--acc),.55)}
+.glass{background:var(--glass);border:1px solid var(--line);border-radius:24px;backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 16px 48px rgba(0,0,0,.45),0 0 32px rgba(var(--acc),.045)}
+.btn{border:1px solid var(--line);background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.04));border-radius:14px;padding:10px 16px;cursor:pointer;transition:transform .35s var(--spring),border-color .2s;user-select:none}
+.btn:hover{border-color:rgba(var(--acc),.5)}
+.btn:active{transform:scale(.95)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.primary{background:#f3f5fb;color:#05060a;font-weight:650;border-color:transparent}
+.btn.small{padding:6px 11px;font-size:13px;border-radius:11px}
+.btn.danger{color:#ff9aa6;border-color:rgba(255,120,140,.3)}
+.inp{width:100%;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:16px}
+textarea.inp{resize:vertical;min-height:76px}
+label.f{display:block;color:var(--mut);font-size:12px;margin:12px 0 5px}
+.logo{font-weight:750;letter-spacing:.02em;display:flex;align-items:center;gap:9px;white-space:nowrap}
+.logo i{font-style:normal;width:30px;height:30px;border-radius:10px;border:1px solid var(--line);display:grid;place-items:center;background:linear-gradient(135deg,rgba(255,255,255,.25),rgba(255,255,255,.02))}
+.logo b{background:linear-gradient(90deg,#fff,#8f97ad,#fff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.mut{color:var(--mut)}.sm{font-size:12.5px}
+.row{display:flex;align-items:center;gap:10px}.between{justify-content:space-between}.wrap{flex-wrap:wrap}
+.grow{flex:1;min-width:0;overflow-wrap:anywhere}
+
+/* auth */
+#auth{height:100%;overflow-y:auto;display:flex;padding:16px}
+.authbox{width:100%;max-width:390px;margin:auto;padding:24px 20px;animation:pop .6s var(--spring)}
+.authbox .logo{justify-content:center;font-size:22px;margin-bottom:6px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border:1px solid var(--line);border-radius:16px;margin-top:18px}
+.seg button{border:0;background:none;border-radius:12px;padding:9px;cursor:pointer;color:var(--mut)}
+.seg button.on{background:rgba(255,255,255,.14);color:#fff}
+.err{color:#ff9aa6;font-size:13px;min-height:19px;margin:8px 0}
+
+/* layout */
+#app{height:100%;display:flex;flex-direction:column}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:max(12px,env(safe-area-inset-top)) 16px 10px}
+.chip{border:1px solid var(--line);border-radius:99px;padding:5px 12px;font-size:13px;white-space:nowrap}
+main{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:4px 12px 20px}
+.page{max-width:980px;margin:0 auto;display:grid;gap:12px;grid-template-columns:minmax(0,1fr);animation:pop .5s var(--spring)}
+.card{padding:18px;min-width:0}
+h2{font-size:16px;margin-bottom:10px}
+nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin:0 8px max(8px,env(safe-area-inset-bottom));padding:5px;border-radius:22px}
+nav button{border:0;background:none;color:var(--mut);cursor:pointer;border-radius:17px;padding:7px 0;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:10px;transition:background .25s,transform .3s var(--spring)}
+nav button span:first-child{font-size:19px}
+nav button.on{background:rgba(var(--acc),.15);color:#fff}
+nav button:active{transform:scale(.9)}
+@media(min-width:820px){
+  #app{display:grid;grid-template-columns:220px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+  header{grid-column:1/-1;padding:16px 24px}
+  nav{grid-row:2;grid-column:1;display:flex;flex-direction:column;gap:5px;margin:0 0 16px 16px;align-self:start;padding:8px}
+  nav button{flex-direction:row;gap:11px;padding:12px 14px;font-size:14px}
+  main{grid-row:2;grid-column:2;padding:0 24px 24px}
+  .page.two{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+  .page.two>.wide{grid-column:1/-1}
+}
+
+/* passport */
+.passport{position:relative;overflow:hidden;padding:22px}
+.passport::after{content:"";position:absolute;inset:-60%;pointer-events:none;background:linear-gradient(115deg,transparent 40%,rgba(var(--acc),.11) 47%,rgba(150,200,255,.09) 51%,rgba(255,160,220,.07) 55%,transparent 62%);animation:holo 6s ease-in-out infinite alternate}
+@keyframes holo{from{transform:translateX(-25%)}to{transform:translateX(25%)}}
+@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.98)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ava{position:relative;width:74px;height:74px;flex:none;border-radius:50%;padding:3px;display:grid;place-items:center}
+.ava::before{content:"";position:absolute;inset:0;border-radius:50%;border:1px solid var(--line)}
+.ava>div{position:relative;width:100%;height:100%;border-radius:50%;background:#0b0d16;display:grid;place-items:center;font-size:32px;overflow:hidden}
+.ava img{width:100%;height:100%;object-fit:cover}
+.ava.frame_neon::before{border:3px solid #5ef3ff;box-shadow:0 0 18px #5ef3ff,inset 0 0 12px #5ef3ff}
+.ava.frame_nebula::before{border:0;background:conic-gradient(#7b5cff,#ff5ca8,#2b1d66,#7b5cff);animation:spin 5s linear infinite}
+.ava.frame_aurora::before{border:0;background:conic-gradient(#4dffb4,#5aa8ff,#c57bff,#4dffb4);box-shadow:0 0 22px rgba(90,200,255,.7);animation:spin 3s linear infinite}
+.badge{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:2px 9px;font-size:11.5px;margin:4px 4px 0 0}
+.badge.gold{border-color:#e9c46a;color:#ffd978}
+.badge.vibe{border-color:#c084fc;color:#dcb8ff}
+.num{font:600 16px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.02em;overflow-wrap:anywhere}
+.req{display:flex;gap:14px;align-items:center}
+.req canvas{width:84px;height:84px;border-radius:10px;background:#fff;flex:none}
+
+.balance{font-size:clamp(38px,12vw,58px);font-weight:750;letter-spacing:-.03em;line-height:1.1}
+.item{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid var(--line)}
+.item:first-of-type{border-top:0}
+.plus{color:#7dffb5;font-weight:650;white-space:nowrap}.minus{color:#ff9aa6;font-weight:650;white-space:nowrap}
+.bar{height:7px;border-radius:9px;background:rgba(255,255,255,.09);overflow:hidden;margin:5px 0 12px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,rgba(var(--acc),.45),rgb(var(--acc)));border-radius:9px}
+.sw{appearance:none;-webkit-appearance:none;width:46px;height:27px;flex:none;border-radius:99px;background:rgba(255,255,255,.13);position:relative;cursor:pointer;transition:background .25s}
+.sw::after{content:"";position:absolute;width:21px;height:21px;border-radius:50%;background:#fff;top:3px;left:3px;transition:transform .35s var(--spring)}
+.sw:checked{background:#35c97a}
+.sw:checked::after{transform:translateX(19px)}
+.shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:10px}
+.good{padding:14px 10px;text-align:center;border-radius:18px;border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:8px;background:rgba(0,0,0,.2)}
+.good .ava{width:56px;height:56px}.good .ava>div{font-size:22px}
+.swatch{width:56px;height:56px;border-radius:16px;border:1px solid var(--line);font-size:24px;display:grid;place-items:center}
+
+#modal{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:14px;overflow-y:auto}
+#modal .card{width:100%;max-width:390px;background:rgba(14,16,28,.88);animation:pop .4s var(--spring)}
+#toasts{position:fixed;z-index:30;left:12px;right:12px;bottom:max(96px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
+.toast{max-width:420px;padding:11px 16px;border-radius:16px;background:rgba(22,25,40,.92);animation:pop .45s var(--spring)}
+#banners{position:fixed;z-index:40;top:max(10px,env(safe-area-inset-top));left:10px;right:10px;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
+.banner{pointer-events:auto;cursor:pointer;width:100%;max-width:400px;display:flex;gap:12px;align-items:center;padding:13px 15px;border-radius:22px;background:rgba(30,33,50,.82);animation:drop .55s var(--spring);transition:transform .3s,opacity .3s}
+.banner.out{transform:translateY(-140%);opacity:0}
+.banner i{font-style:normal;font-size:24px}
+@keyframes drop{from{transform:translateY(-140%);opacity:0}}
+.ann{max-width:980px;margin:0 auto 12px;padding:12px 16px;border:1px solid rgba(var(--acc),.35);border-radius:16px;background:rgba(var(--acc),.08);overflow-wrap:anywhere}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+body.protocol-red{background:#1a0408!important;--line:rgba(255,45,75,.45);--glass:rgba(75,5,18,.24)}
+body.protocol-red .glass{border-color:rgba(255,45,75,.45);box-shadow:inset 0 1px 0 rgba(255,100,120,.12),0 16px 48px rgba(0,0,0,.5),0 0 28px rgba(255,45,75,.12)}
+#protocolRed{display:none;position:sticky;top:0;z-index:15;text-align:center;padding:10px;border:1px solid rgba(255,45,75,.6);background:rgba(95,0,18,.92);color:#ffdce1;font-weight:800;letter-spacing:.04em;animation:redpulse 1.4s infinite}
+body.protocol-red #protocolRed{display:block}
+@keyframes redpulse{50%{box-shadow:0 0 22px rgba(255,45,75,.45)}}
+.flag-note{padding:12px;border:1px solid var(--line);border-radius:16px;margin-bottom:10px}
+.ticket-chat{max-height:42dvh;overflow:auto}
+.ticket-msg{padding:10px;margin:8px 0;border:1px solid var(--line);border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+@media(min-width:820px){nav{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<canvas id="stars"></canvas>
+<div id="auth" hidden></div>
+<div id="app" hidden>
+  <header>
+    <div class="logo"><i>𝕏</i><b>Xcortex ID</b></div>
+    <div class="row"><span class="chip" id="mode"></span><span class="chip" id="hbal"></span><button type="button" class="chip btn" id="bell" aria-label="Уведомления">🔔</button></div>
+  </header>
+  <div id="protocolRed">⚠️ PROTOCOL RED: ЭКСТРЕННЫЙ КАРАНТИН XCORTEX</div>\n  <nav class="glass" id="nav"></nav>
+  <main id="main"></main>
+</div>
+<div id="modal" hidden></div>
+<div id="toasts" aria-live="polite"></div>
+<div id="banners" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+/* ============ ВСТАВЬТЕ СВОИ КЛЮЧИ (Supabase → Project Settings → API) ============ */
+const SUPABASE_URL = "";       // https://xxxx.supabase.co
+const SUPABASE_ANON_KEY = "";  // anon / publishable key (НЕ service_role!)
+/* Пока поля пустые — работает Demo-режим на localStorage. Supabase Auth не используется. */
+
+const $ = s => document.querySelector(s);
+const LIVE = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
+const sb = LIVE && window.supabase
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {auth:{persistSession:false,autoRefreshToken:false}})
+  : null;
+
+const ITEMS = [
+  {id:'frame_neon',slot:'frame',price:300,name:'Неоновая рамка'},
+  {id:'frame_nebula',slot:'frame',price:500,name:'Туманность'},
+  {id:'frame_aurora',slot:'frame',price:800,name:'Аврора'},
+  {id:'badge_vibe',slot:'badge',price:400,name:'VibeCoder',icon:'⚡'},
+  {id:'badge_founder',slot:'badge',price:1500,name:'Founder',icon:'👑'},
+  {id:'theme_violet',slot:'theme',price:350,name:'Фиолетовая тема',icon:'🔮',rgb:'176,130,255'},
+  {id:'theme_cyan',slot:'theme',price:350,name:'Циан-тема',icon:'🧊',rgb:'80,220,255'},
+  {id:'theme_gold',slot:'theme',price:700,name:'Золотая тема',icon:'🏆',rgb:'255,203,92'}
+];
+const SERVICES = [
+  ['nexusx','🧬','NexusX','Хаб разработки и проектов'],
+  ['spherotron','🧠','Spherotron GigaFlash 32B','ИИ-студия'],
+  ['xsocial','💬','Xsocial','Мессенджер'],
+  ['botforge','🤖','BotForge','Конструктор ботов']
+];
+const TABS = [['docs','📄','Документы'],['wallet','⚡','Кошелёк'],['eco','🌐','Экосистема'],['style','✨','Косметика'],['support','🎧','Поддержка'],['sec','🛡️','Настройки']];
+
+/* ---------- безопасное хранилище ---------- */
+const mem = {};
+const store = {
+  get(k){ try{ return localStorage.getItem(k) ?? mem[k] ?? null; }catch(e){ return mem[k] ?? null; } },
+  set(k,v){ mem[k]=v; try{ localStorage.setItem(k,v); }catch(e){} },
+  del(k){ delete mem[k]; try{ localStorage.removeItem(k); }catch(e){} }
+};
+const TKEY = LIVE ? 'xid_token' : 'xid_demo_token';
+let token = store.get(TKEY), data = null, tab = 'docs';
+let systemFlags={}, flagsChannel=null, flagsPoll=null, forceLogoutVersion=null, supportPoll=null;
+
+/* ---------- DOM: только textContent, никакого innerHTML ---------- */
+function h(tag, props, ...kids){
+  const el = document.createElement(tag);
+  for(const [k,v] of Object.entries(props||{})){
+    if(k==='class') el.className=v;
+    else if(k.startsWith('on')) el.addEventListener(k.slice(2),v);
+    else if(k in el) el[k]=v;
+    else el.setAttribute(k,v);
+  }
+  for(const c of kids.flat()) if(c!==null && c!==undefined && c!==false) el.append(c instanceof Node ? c : document.createTextNode(String(c)));
+  return el;
+}
+const btn = (text, onclick, cls='') => h('button',{class:'btn '+cls,type:'button',onclick},text);
+const card = (cls, ...kids) => h('section',{class:'glass card '+cls},...kids);
+const fmt = n => Number(n).toLocaleString('ru-RU');
+const when = d => new Date(d).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+
+function toast(msg){
+  const t = h('div',{class:'glass toast'},msg);
+  $('#toasts').append(t);
+  setTimeout(()=>t.remove(),3200);
+}
+const shown=new Set();
+function banner(title,body){
+  const b=h('div',{class:'glass banner',onclick:()=>close()},h('i',null,'🔔'),
+    h('div',{class:'grow'},h('div',{class:'mut sm'},'Xcortex ID · сейчас'),h('b',null,title),body&&h('div',{class:'sm'},body)));
+  const close=()=>{ b.classList.add('out'); setTimeout(()=>b.remove(),300); };
+  const box=$('#banners'); box.append(b);
+  while(box.children.length>3) box.firstChild.remove();
+  setTimeout(close,6000);
+}
+function showNew(){
+  const fresh=(data.notifications||[]).filter(n=>n.id>data.profile.seen_notif&&!shown.has(n.id)).reverse();
+  if(!fresh.length) return;
+  fresh.forEach(n=>shown.add(n.id));
+  fresh.slice(-3).forEach(n=>banner(n.title,n.body));
+  api('xid_seen',{p_token:token,p_id:fresh[fresh.length-1].id}).catch(()=>{});
+}
+$('#bell').addEventListener('click',()=>{
+  const list=data?.notifications||[];
+  modal('Уведомления',h('div',{style:'max-height:60dvh;overflow-y:auto'},
+    list.length?list.map(n=>h('div',{class:'item'},h('div',{class:'grow'},h('b',null,n.title),h('div',{class:'sm'},n.body),h('div',{class:'mut sm'},when(n.created_at))))):h('p',{class:'mut'},'Уведомлений пока нет')));
+});
+async function copy(text){
+  try{ await navigator.clipboard.writeText(text); }
+  catch(e){
+    const a=h('textarea',{value:text}); document.body.append(a); a.select();
+    const ok=document.execCommand('copy'); a.remove();
+    if(!ok) return toast('Не удалось скопировать');
+  }
+  toast('Скопировано: '+text);
+}
+function modal(title, ...content){
+  const m=$('#modal');
+  m.replaceChildren(h('div',{class:'glass card'},
+    h('div',{class:'row between'},h('h2',null,title),btn('✕',closeModal,'small')),...content));
+  m.hidden=false;
+}
+function closeModal(){ $('#modal').hidden=true; $('#modal').replaceChildren(); }
+$('#modal').addEventListener('click',e=>{ if(e.target.id==='modal') closeModal(); });
+addEventListener('keydown',e=>{ if(e.key==='Escape') closeModal(); });
+
+/* ============ DEMO-СЕРВЕР (повторяет RPC из Supabase) ============ */
+const rnd = n => Array.from(crypto.getRandomValues(new Uint8Array(n)),x=>x%10).join('');
+const uid = () => Date.now().toString(36)+rnd(8);
+async function hash(s){
+  if(crypto.subtle){
+    const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));
+    return Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join('');
+  }
+  let x=5381; for(const c of s) x=(x*33^c.codePointAt(0))>>>0; return 'd'+x;
+}
+function loadDb(){
+  try{ const d=JSON.parse(store.get('xid_demo')); if(d&&d.users) return d; }catch(e){}
+  return {users:[],tx:[],projects:[],sessions:[]};
+}
+function demoNotify(db,u,title,body){
+  db.seq=(db.seq||0)+1;
+  (db.notes=db.notes||[]).push({id:db.seq,user:u.id,title,body,created_at:new Date().toISOString()});
+}
+function newUser(db, login, nickname, passHash){
+  const u={id:uid(),login,nickname,passHash,bio:'',avatar:'🛰️',status:'Early Pioneer',
+    global_id:`XC-${rnd(4)}-${rnd(4)}-X`, wallet:`XCW-${rnd(4)}-${rnd(4)}-${rnd(4)}`, notify_id:`NTF-${rnd(4)}-${rnd(4)}`,
+    balance:1250, prefs:{login:true,coins:true,spherotron:true},
+    services:{nexusx:true,spherotron:true,xsocial:true,botforge:false},
+    owned:[],equipped:{},last_bonus:null,created_at:new Date().toISOString()};
+  db.users.push(u);
+  db.tx.push({id:uid(),from:null,to:u.id,amount:1250,note:'Приветственный бонус',created_at:u.created_at});
+  demoNotify(db,u,'Начислено 1250 XC','Приветственный бонус');
+  return u;
+}
+function newSession(db,u,device){
+  const t=uid()+rnd(20), now=new Date().toISOString();
+  db.sessions.push({id:uid(),user:u.id,token:t,device,created_at:now,last_seen:now});
+  if(u.prefs.login) demoNotify(db,u,'Вход в аккаунт',device);
+  return {token:t};
+}
+async function demoRpc(fn,a){
+  const db=loadDb(), done=r=>{ store.set('xid_demo',JSON.stringify(db)); return r||{}; };
+  const err=error=>({error});
+  if(fn==='xid_register'){
+    const login=a.p_login.trim().toLowerCase();
+    if(!/^[a-z0-9_]{3,24}$/.test(login)) return err('Логин: 3–24 символа, латиница, цифры и _');
+    if(a.p_password.length<8 || new TextEncoder().encode(a.p_password).length>72) return err('Пароль: от 8 символов (не длиннее 72 байт)');
+    const h1=await hash(login+':'+a.p_password);
+    if(db.users.some(u=>u.login===login)) return err('Этот логин уже занят');
+    return done(newSession(db,newUser(db,login,(a.p_nickname.trim()||login).slice(0,32),h1),a.p_device));
+  }
+  if(fn==='xid_login'){
+    const login=a.p_login.trim().toLowerCase(), h1=await hash(login+':'+a.p_password);
+    const u=db.users.find(u=>u.login===login&&u.passHash===h1);
+    return u ? done(newSession(db,u,a.p_device)) : err('Неверный логин или пароль');
+  }
+  if(fn==='xid_logout'){ db.sessions=db.sessions.filter(s=>s.token!==a.p_token); return done(); }
+
+  const s=db.sessions.find(s=>s.token===a.p_token);
+  const me=s&&db.users.find(u=>u.id===s.user);
+  if(!me) throw new Error('SESSION_EXPIRED');
+  const now=new Date().toISOString();
+  const addTx=(from,to,amount,note)=>{
+    db.tx.push({id:uid(),from,to,amount,note,created_at:now});
+    const r=db.users.find(u=>u.id===to);
+    if(r&&r.prefs.coins) demoNotify(db,r,'Начислено '+amount+' XC',note);
+  };
+
+  switch(fn){
+    case 'xid_get':{
+      s.last_seen=now;
+      const name=id=>db.users.find(u=>u.id===id)?.nickname;
+      const {id,passHash,...profile}=me;
+      return done({profile:{seen_notif:0,...profile},
+        notifications:(db.notes||[]).filter(n=>n.user===me.id).reverse().slice(0,30),
+        tx:db.tx.filter(t=>t.from===me.id||t.to===me.id).reverse().slice(0,30)
+          .map(t=>({id:t.id,amount:t.amount,note:t.note,created_at:t.created_at,dir:t.to===me.id?'in':'out',peer:name(t.to===me.id?t.from:t.to)})),
+        projects:db.projects.filter(p=>p.user===me.id).reverse(),
+        sessions:db.sessions.filter(x=>x.user===me.id).reverse().map(x=>({...x,token:undefined,current:x.token===a.p_token}))});
+    }
+    case 'xid_seen': me.seen_notif=Math.max(me.seen_notif||0,a.p_id); return done();
+    case 'xid_redeem': return err('Промокоды работают после подключения Supabase');
+    case 'xid_revoke_session': db.sessions=db.sessions.filter(x=>!(x.id===a.p_session&&x.user===me.id)); return done();
+    case 'xid_change_password':{
+      if(await hash(me.login+':'+a.p_old)!==me.passHash) return err('Старый пароль неверен');
+      if(a.p_new.length<8) return err('Новый пароль: от 8 символов');
+      me.passHash=await hash(me.login+':'+a.p_new);
+      db.sessions=db.sessions.filter(x=>x.user!==me.id||x.token===a.p_token);
+      return done();
+    }
+    case 'xid_update_profile': Object.assign(me,a.p_patch); return done();
+    case 'xid_transfer':{
+      const n=a.p_amount, to=db.users.find(u=>u.wallet===a.p_wallet.trim().toUpperCase());
+      if(!Number.isInteger(n)||n<1||n>1000000) return err('Сумма: от 1 до 1 000 000 XC');
+      if(!to) return err('Счёт не найден');
+      if(to.id===me.id) return err('Нельзя перевести самому себе');
+      if(me.balance<n) return err('Недостаточно X-Коинов');
+      me.balance-=n; to.balance+=n; addTx(me.id,to.id,n,a.p_note.slice(0,120));
+      return done({to:to.nickname});
+    }
+    case 'xid_daily_bonus':
+      if(me.last_bonus && Date.now()-Date.parse(me.last_bonus)<864e5) return err('Бонус уже получен. Приходите через 24 часа');
+      me.balance+=100; me.last_bonus=now; addTx(null,me.id,100,'Ежедневный бонус'); return done();
+    case 'xid_project_add':
+      if(!a.p_title.trim()) return err('Введите название');
+      if(db.projects.filter(p=>p.user===me.id).length>=50) return err('Лимит: 50 проектов');
+      db.projects.push({id:uid(),user:me.id,title:a.p_title.trim().slice(0,60),description:a.p_description.trim().slice(0,240),created_at:now});
+      return done();
+    case 'xid_project_delete': db.projects=db.projects.filter(p=>!(p.id===a.p_id&&p.user===me.id)); return done();
+    case 'xid_shop':{
+      const i=ITEMS.find(i=>i.id===a.p_item);
+      if(!i) return err('Предмет не найден');
+      if(!me.owned.includes(i.id)){
+        if(me.balance<i.price) return err('Недостаточно X-Коинов');
+        me.balance-=i.price; me.owned.push(i.id); me.equipped[i.slot]=i.id; addTx(me.id,null,i.price,'Покупка косметики');
+      } else if(me.equipped[i.slot]===i.id) delete me.equipped[i.slot];
+      else me.equipped[i.slot]=i.id;
+      return done();
+    }
+  }
+  return err('Неизвестная операция');
+}
+
+/* ---------- единый вызов API ---------- */
+async function api(fn,args){
+  if(!LIVE) return demoRpc(fn,args);
+  if(!sb) throw new Error('Библиотека Supabase не загрузилась. Проверьте интернет.');
+  const {data:res,error}=await sb.rpc(fn,args);
+  if(error){
+    if(error.code==='PGRST202') throw new Error('Функции не найдены: выполните SQL-скрипт в Supabase');
+    throw new Error(error.message);
+  }
+  return res;
+}
+function errText(e){
+  const m=String(e.message);
+  if(m.startsWith('BANNED:')) return 'Аккаунт заблокирован'+(m.slice(7)?': '+m.slice(7):'');
+  if(m.includes('MAINTENANCE')) return 'Идут технические работы. Зайдите позже';
+  return m;
+}
+function fail(e){
+  if(/^BANNED:|MAINTENANCE/.test(e.message)){ const t=errText(e); signOutLocal(); banner(t,''); }
+  else if(String(e.message).includes('SESSION_EXPIRED')){ signOutLocal(); toast('Сессия завершена, войдите снова'); }
+  else toast('Ошибка: '+e.message);
+}
+let busy=false;
+async function act(fn,args={},okMsg){
+  if(busy) return false;
+  if(['xid_transfer','xid_daily_bonus','xid_redeem','xid_shop'].includes(fn)&&economyPaused()&&fn!=='xid_shop') return toast('Банк Xcortex на синхронизации'),false;
+  if(fn==='xid_shop'&&!canUseCosmetics()) return toast('Магазин косметики закрыт'),false;
+  if(fn==='xid_update_profile'&&!canMutateProfile()) return toast('Профиль временно доступен только для чтения'),false;
+  if(['xid_change_password','xid_transfer','xid_daily_bonus','xid_redeem'].includes(fn)&&flagOn('emergency_quarantine')) return toast('Операция заблокирована протоколом карантина'),false;
+  busy=true;
+  try{
+    const r=await api(fn,{p_token:token,...args});
+    if(r&&r.error){ toast(r.error); return false; }
+    if(okMsg) toast(typeof okMsg==='function'?okMsg(r):okMsg);
+    await refresh();
+    return true;
+  }catch(e){ fail(e); return false; }
+  finally{ busy=false; }
+}
+async function refresh(silent){
+  const t=token;
+  const fresh=await api('xid_get',{p_token:t});
+  if(t!==token) return;
+  const sig=d=>JSON.stringify([{...d.profile,seen_notif:0},d.tx,d.projects,d.sessions.map(s=>s.id),d.notifications,d.prices,d.settings]);
+  const changed=!data||sig(data)!==sig(fresh);
+  data=fresh;
+  const typing=document.activeElement&&document.activeElement.matches('#main input:not([type=checkbox]),#main textarea,#main select');
+  if(!silent || (changed&&!typing&&!draft)) render();
+  showNew();
+}
+
+/* ============ ВХОД / РЕГИСТРАЦИЯ ============ */
+const device = () => {
+  const u=navigator.userAgent;
+  const os=/Android/.test(u)?'Android':/iPhone|iPad/.test(u)?'iOS':/Windows/.test(u)?'Windows':/Mac/.test(u)?'macOS':/Linux/.test(u)?'Linux':'Устройство';
+  const br=/Edg\//.test(u)?'Edge':/OPR\//.test(u)?'Opera':/Firefox/.test(u)?'Firefox':/Chrome/.test(u)?'Chrome':/Safari/.test(u)?'Safari':'Браузер';
+  return os+' · '+br;
+};
+function showAuth(reg=false){
+  $('#app').hidden=true;
+  const box=$('#auth'); box.hidden=false;
+  const inp=(type,ph,ac,max)=>h('input',{class:'inp',type,placeholder:ph,autocomplete:ac,maxLength:max,autocapitalize:'none',spellcheck:false});
+  const login=inp('text','например, artem_x','username',24);
+  const pass=inp('password','минимум 8 символов',reg?'new-password':'current-password',72);
+  const pass2=inp('password','ещё раз','new-password',72);
+  const nick=inp('text','как вас называть','nickname',32);
+  const err=h('div',{class:'err',role:'alert'});
+  const go=h('button',{class:'btn primary',type:'submit',style:'width:100%'},reg?'Создать Xcortex ID':'Войти');
+  async function submit(e){
+    e.preventDefault(); err.textContent='';
+    if(reg&&pass.value!==pass2.value){ err.textContent='Пароли не совпадают'; return; }
+    go.disabled=true;
+    try{
+      const args={p_login:login.value,p_password:pass.value,p_device:device()};
+      if(reg) args.p_nickname=nick.value;
+      const r=await api(reg?'xid_register':'xid_login',args);
+      if(r.error) err.textContent=r.error;
+      else await enter(r.token, reg?'Паспорт создан, 3 номера выданы ✨':'С возвращением!');
+    }catch(ex){ err.textContent=errText(ex); }
+    go.disabled=false;
+  }
+  box.replaceChildren(h('form',{class:'glass authbox',onsubmit:submit},
+    h('div',{class:'logo'},h('i',null,'𝕏'),h('b',null,'Xcortex ID')),
+    h('p',{class:'mut sm',style:'text-align:center'},'Единый паспорт экосистемы Vinget / 𝕏ℂ𝕆ℝ𝕋𝔼𝕏'),
+    h('div',{class:'seg'},
+      h('button',{type:'button',class:reg?'':'on',onclick:()=>showAuth(false)},'Вход'),
+      h('button',{type:'button',class:reg?'on':'',onclick:()=>showAuth(true)},'Регистрация')),
+    h('label',{class:'f'},'Логин'),login,
+    reg&&[h('label',{class:'f'},'Никнейм'),nick],
+    h('label',{class:'f'},'Пароль'),pass,
+    reg&&[h('label',{class:'f'},'Повторите пароль'),pass2],
+    err,go,
+    !LIVE&&[btn('🚀 Открыть демо-профиль',demoEnter,'')].map(b=>(b.style.cssText='width:100%;margin-top:8px',b)),
+    h('p',{class:'mut sm',style:'text-align:center;margin-top:12px'},LIVE?'● Подключено к Supabase':'Demo-режим: данные только в этом браузере')
+  ));
+}
+async function demoEnter(){
+  const db=loadDb();
+  const pw='demo12345';
+  for(const [login,nick] of [['demo','Cosmo Pioneer'],['nova','Nova']]){
+    if(!db.users.some(u=>u.login===login)){
+      const u=newUser(db,login,nick,await hash(login+':'+pw));
+      if(login==='demo') db.projects.push({id:uid(),user:u.id,title:'Orbit UI',description:'Набор стеклянных компонентов',created_at:u.created_at});
+    }
+  }
+  const u=db.users.find(u=>u.login==='demo');
+  if(u.passHash!==await hash('demo:'+pw)) return toast('Пароль демо изменён — войдите вручную');
+  const r=newSession(db,u,device());
+  store.set('xid_demo',JSON.stringify(db));
+  await enter(r.token,'Демо-профиль открыт');
+}
+async function enter(t,msg){
+  token=t; data=null; tab='docs'; draft=false; store.set(TKEY,t);
+  await refresh();
+  startFlagsRealtime();
+  $('#auth').hidden=true; $('#auth').replaceChildren(); $('#app').hidden=false;
+  if(msg) toast(msg);
+}
+function signOutLocal(){
+  stopRealtime();
+  token=null; data=null; draft=false; shown.clear(); $('#banners').replaceChildren(); store.del(TKEY);
+  delete document.body.dataset.theme;
+  $('#main').replaceChildren(); closeModal(); showAuth();
+}
+
+
+/* ---------- System flags / Realtime / perimeter ---------- */
+const QUARANTINE_NOTICE='🚨 ВНИМАНИЕ! В экосистеме Xcortex активирован протокол экстренного карантина. Будьте предельно осторожны: никому не передавайте свои реквизиты (XC, XCW, NTF) и пароли, переводы X-Коинов и изменение данных временно заблокированы службой безопасности';
+const isAdmin=()=>Boolean(data?.profile?.is_admin);
+const flagOn=k=>systemFlags[k]===true;
+function applyFlags(){
+  const red=flagOn('emergency_quarantine');
+  document.body.classList.toggle('protocol-red',red);
+  const old=$('#protocolRed');
+  if(old) old.hidden=!red;
+  if(red&&!shown.has('protocol-red')){
+    shown.add('protocol-red'); banner('⚠️ PROTOCOL RED',QUARANTINE_NOTICE);
+    // Add to the visible notification stream; durable notification is written by the trusted server RPC.
+  }
+  if(forceLogoutVersion!==null && systemFlags.force_logout_version!==undefined &&
+     Number(systemFlags.force_logout_version)>Number(forceLogoutVersion) && !isAdmin()){
+    signOutLocal(); banner('Сессия завершена','Администратор завершил все обычные пользовательские сессии.');
+  }
+  forceLogoutVersion=systemFlags.force_logout_version??forceLogoutVersion;
+  if(data){
+    const p=data.profile;
+    const restricted=red||flagOn('readonly_mode');
+    const econOff=systemFlags.economy_active===false||red;
+    if(tab==='wallet'&&econOff&&!document.querySelector('[data-economy-paused]')) render();
+    if(tab==='style'&&systemFlags.cosmetics_open===false&&!document.querySelector('[data-cosmetics-closed]')) render();
+  }
+}
+async function loadFlags(){
+  if(!LIVE||!sb) return;
+  const {data:rows,error}=await sb.from('system_flags').select('key,value');
+  if(error){console.warn('system_flags:',error.message);return;}
+  const next={}; (rows||[]).forEach(x=>next[x.key]=x.value);
+  const changed=JSON.stringify(next)!==JSON.stringify(systemFlags);
+  systemFlags=next; applyFlags();
+  if(changed&&data) render();
+}
+function startFlagsRealtime(){
+  if(!LIVE||!sb||flagsChannel) return;
+  loadFlags();
+  flagsChannel=sb.channel('xid-system-flags')
+    .on('postgres_changes',{event:'*',schema:'public',table:'system_flags'},payload=>{
+      const row=payload.new||payload.old;
+      if(row?.key){ if(payload.eventType==='DELETE') delete systemFlags[row.key]; else systemFlags[row.key]=row.value; applyFlags(); if(data)render(); }
+      else loadFlags();
+    }).subscribe();
+  // Realtime is primary; polling is a recovery path if the websocket disconnects.
+  flagsPoll=setInterval(loadFlags,5000);
+}
+function stopRealtime(){
+  if(flagsPoll) clearInterval(flagsPoll); flagsPoll=null;
+  if(supportPoll) clearInterval(supportPoll); supportPoll=null;
+  if(flagsChannel&&sb) sb.removeChannel(flagsChannel); flagsChannel=null;
+}
+function shieldHash(){
+  const material=[data?.profile?.global_id||'',token||'',navigator.userAgent,systemFlags.force_logout_version??0].join('|');
+  return hash(material);
+}
+function perimeterCard(){
+  return card('',h('div',{class:'row between'},h('b',null,'🛡️ Периметр'),h('span',{class:'badge'},flagOn('emergency_quarantine')?'Под усиленной охраной':'🟢 Норма')),
+    h('div',{class:'mut sm'},'Session Shield Hash'),
+    h('div',{class:'num',id:'shieldHash'},'Генерация…'),
+    btn('Обновить хэш',async()=>{ $('#shieldHash').textContent=(await shieldHash()).slice(0,32).toUpperCase(); },'small'));
+}
+function economyPaused(){return systemFlags.economy_active===false||flagOn('emergency_quarantine');}
+function canMutateProfile(){return !flagOn('readonly_mode')&&!flagOn('emergency_quarantine');}
+function canUseCosmetics(){return systemFlags.cosmetics_open!==false&&!flagOn('emergency_quarantine');}
+function canUseAI(){const m=systemFlags.ai_access_mode??'All';return m==='All'||(m==='Testers'&&Boolean(data?.profile?.is_tester))&&!flagOn('emergency_quarantine');}
+function supportApi(action,args={}){return api('xid_support',{p_token:token,p_action:action,p_args:args});}
+async function supportView(){
+  const category=h('select',{class:'inp'},['Проблема с аккаунтом','X-Коины и переводы','Баг или идея','Безопасность и карантин'].map(x=>h('option',{value:x},x)));
+  const subject=h('input',{class:'inp',placeholder:'Тема обращения',maxLength:120});
+  const message=h('textarea',{class:'inp',placeholder:'Опишите ситуацию',maxLength:4000});
+  const list=h('div');
+  const load=async()=>{
+    try{
+      const r=await supportApi('list');
+      if(r?.error) throw new Error(r.error);
+      const tickets=r.list||[];
+      list.replaceChildren(...(tickets.length?tickets.map(t=>h('div',{class:'item'},h('div',{class:'grow'},
+        h('b',null,t.subject),h('div',{class:'mut sm'},t.category+' · '+(t.status==='open'?'🟡 Открыт':t.status==='in_progress'?'🔵 В работе':'🟢 Решён')),
+        h('div',{class:'mut sm'},when(t.updated_at||t.created_at))),
+        btn('Переписка',()=>openUserTicket(t.id),'small'))):[h('p',{class:'mut'},'Обращений пока нет')]));
+    }catch(e){list.replaceChildren(h('p',{class:'err'},'Не удалось загрузить обращения: '+e.message));}
+  };
+  const openUserTicket=async id=>{
+    try{
+      const r=await supportApi('get',{ticket_id:id}); if(r.error) throw new Error(r.error);
+      const msgs=r.messages||[], reply=h('textarea',{class:'inp',placeholder:'Дополнить обращение…',maxLength:4000});
+      modal('🎧 '+r.ticket.subject,
+        h('div',{class:'ticket-chat'},msgs.map(m=>h('div',{class:'ticket-msg'},h('b',null,m.is_admin?'Поддержка Xcortex':'Вы'),h('div',{class:'sm'},m.message),h('div',{class:'mut sm'},when(m.created_at))))),
+        reply,btn('Отправить сообщение',async()=>{if(!reply.value.trim())return;try{const x=await supportApi('reply',{ticket_id:id,message:reply.value});if(x.error)throw new Error(x.error);closeModal();await load();openUserTicket(id);}catch(e){toast(e.message);}},'primary'));
+    }catch(e){toast('Ошибка: '+e.message);}
+  };
+  await load();
+  if(supportPoll) clearInterval(supportPoll);
+  supportPoll=setInterval(load,5000);
+  return [
+    card('',h('h2',null,'🎧 Поддержка Xcortex · экстренный канал связи'),
+      h('p',{class:'mut sm'},'Поддержка остаётся доступной даже во время экстренного карантина.'),
+      h('label',{class:'f'},'Категория'),category,h('label',{class:'f'},'Тема'),subject,h('label',{class:'f'},'Сообщение'),message,
+      btn('Создать обращение',async()=>{
+        if(!subject.value.trim()||!message.value.trim())return toast('Заполните тему и сообщение');
+        try{
+          const r=await supportApi('create',{category:category.value,subject:subject.value.trim(),message:message.value.trim()});
+          if(r.error)throw new Error(r.error);
+          subject.value='';message.value='';toast('Обращение создано');await load();
+        }catch(e){toast('Не удалось создать тикет: '+e.message);}
+      },'primary')),
+    card('',h('h2',null,'Мои обращения'),list)
+  ];
+}
+
+/* ============ РЕНДЕР ============ */
+let draft=false, shownTab='';
+function avatar(p,frame){
+  const inner=h('div');
+  if(String(p.avatar).startsWith('data:image/jpeg;base64,')) inner.append(h('img',{src:p.avatar,alt:'Аватар'}));
+  else inner.textContent=p.avatar;
+  return h('div',{class:'ava '+(frame||'')},inner);
+}
+function badges(p){
+  const b=p.equipped.badge;
+  return h('div',null,h('span',{class:'badge'},p.status),
+    b==='badge_founder'&&h('span',{class:'badge gold'},'👑 Founder'),
+    b==='badge_vibe'&&h('span',{class:'badge vibe'},'⚡ VibeCoder'));
+}
+function qr(text){
+  const c=h('canvas',{width:132,height:132,role:'img','aria-label':'QR-код '+text});
+  if(!window.qrcode){ c.hidden=true; return c; }
+  const q=window.qrcode(0,'M'); q.addData(text); q.make();
+  const n=q.getModuleCount(), s=Math.floor(132/(n+4)), off=Math.floor((132-n*s)/2), g=c.getContext('2d');
+  g.fillStyle='#fff'; g.fillRect(0,0,132,132); g.fillStyle='#000';
+  for(let y=0;y<n;y++) for(let x=0;x<n;x++) if(q.isDark(y,x)) g.fillRect(off+x*s,off+y*s,s,s);
+  return c;
+}
+function testNotify(p){
+  banner('Тестовое уведомление','Маршрут '+p.notify_id+' работает');
+}
+
+const price = i => data?.prices?.[i.id] ?? i.price;
+const bonus = () => data?.settings?.daily_bonus ?? 100;
+
+const views={
+  support(p){ return supportView(); },
+  docs(p){
+    const req=(title,value,hint,extra)=>card('',
+      h('div',{class:'req'},
+        h('div',{class:'grow'},
+          h('div',{class:'mut sm'},title),
+          h('div',{class:'num'},value),
+          h('div',{class:'mut sm',style:'margin:4px 0 8px'},hint),
+          h('div',{class:'row wrap'},btn('Скопировать',()=>copy(value),'small'),extra)),
+        qr(value)));
+    return [
+      card('passport wide',
+        h('div',{class:'row between'},h('b',null,'𝕏ℂ𝕆ℝ𝕋𝔼𝕏'),h('span',{class:'mut sm'},'DIGITAL PASSPORT')),
+        h('div',{class:'row',style:'margin:18px 0;gap:16px'},avatar(p,p.equipped.frame),
+          h('div',{class:'grow'},h('div',{style:'font-size:21px;font-weight:700'},p.nickname),h('div',{class:'mut sm'},'@'+p.login),badges(p))),
+        p.bio&&h('p',{class:'sm',style:'margin-bottom:12px;overflow-wrap:anywhere'},p.bio),
+        h('div',{class:'row between wrap'},h('span',{class:'num'},p.global_id),
+          h('span',{class:'mut sm'},'Выдан '+new Date(p.created_at).toLocaleDateString('ru-RU')))),
+      req('Xcortex Global ID',p.global_id,'Ваш главный ID во всех сервисах'),
+      req('X-Coin Wallet Number',p.wallet,'Счёт для получения X-Коинов'),
+      req('Notify Routing ID',p.notify_id,'Номер для привязки бота уведомлений. Не публикуйте его',
+        btn('Проверить тестовое уведомление',()=>testNotify(p),'small'))
+    ];
+  },
+  wallet(p){
+    const lim=[['Контекст',128,128,'K'],['Flash',100,100,''],['DeepThink',25,25,''],['Agent',10,10,'']];
+    return [
+      economyPaused()?card('',h('b',null,'🏦 Банк Xcortex на синхронизации'),h('p',{class:'mut sm'},'Переводы, промокоды и ежедневные бонусы временно приостановлены.')):card('passport wide',
+        h('div',{class:'mut sm'},'Баланс X-Коинов'),
+        h('div',{class:'balance'},fmt(p.balance)+' XC'),
+        h('div',{class:'row wrap',style:'margin-top:14px;position:relative;z-index:1'},
+          economyPaused()?h('span',{class:'badge'},'🏦 Банк Xcortex на синхронизации'):[btn('↗ Перевести по XCW',transferModal,'primary'),btn('↙ Пополнить',topupModal)])),
+      card('',h('h2',null,'История транзакций'),
+        data.tx.length?data.tx.map(t=>h('div',{class:'item'},
+          h('div',{class:'grow'},h('div',null,t.note||'Перевод'),h('div',{class:'mut sm'},[t.peer&&(t.dir==='in'?'от ':'→ ')+t.peer,when(t.created_at)].filter(Boolean).join(' · '))),
+          h('span',{class:t.dir==='in'?'plus':'minus'},(t.dir==='in'?'+':'−')+fmt(t.amount)))):h('p',{class:'mut'},'Пока пусто')),
+      card('',h('h2',null,'Spherotron GigaFlash 32B'),
+        lim.map(([n,v,m,u])=>[h('div',{class:'row between sm'},h('span',null,n),h('span',{class:'mut'},n==='Контекст'?'128K':`${v} из ${m}${u} запросов`)),h('div',{class:'bar'},h('i',{style:`width:${v/m*100}%`}))]),
+        h('p',{class:'mut sm'},p.services.spherotron?'Показаны лимиты тарифа. Расход появится после подключения API Spherotron.':'Доступ к Spherotron выключен во вкладке «Экосистема».'))
+    ];
+  },
+  eco(p){
+    const title=h('input',{class:'inp',placeholder:'Название проекта',maxLength:60,oninput:()=>draft=true});
+    const desc=h('textarea',{class:'inp',placeholder:'Краткое описание',maxLength:240,oninput:()=>draft=true});
+    return [
+      card('wide',h('h2',null,'Подключённые сервисы'),
+        SERVICES.map(([k,ic,n,d])=>h('div',{class:'item'},h('span',{style:'font-size:24px'},ic),
+          h('div',{class:'grow'},h('div',null,n),h('div',{class:'mut sm'},d+' · '+(p.services[k]?'доступ разрешён':'доступ выключен'))),
+          h('input',{type:'checkbox',class:'sw',checked:p.services[k],'aria-label':n,
+            onchange:async e=>{ if(!await act('xid_update_profile',{p_patch:{services:{...p.services,[k]:e.target.checked}}})) render(); }})))),
+      card('',h('h2',null,'Новый проект в NexusX'),title,h('div',{style:'height:8px'}),desc,h('div',{style:'height:10px'}),
+        btn('＋ Создать карточку',async()=>{
+          draft=false;
+          if(await act('xid_project_add',{p_title:title.value,p_description:desc.value},'Проект создан')) return;
+          draft=true;
+        },'primary')),
+      card('',h('h2',null,'Мои проекты · '+data.projects.length),
+        data.projects.length?data.projects.map(x=>h('div',{class:'item'},
+          h('div',{class:'grow'},h('b',null,x.title),h('div',{class:'mut sm'},x.description||'Без описания')),
+          btn('Удалить',()=>confirm('Удалить проект «'+x.title+'»?')&&act('xid_project_delete',{p_id:x.id},'Удалено'),'small danger'))):h('p',{class:'mut'},'Создайте первый проект'))
+    ];
+  },
+  style(p){
+    if(!canUseCosmetics()) return [card('',h('h2',null,'Витрина временно закрыта'),h('p',{class:'mut'},'Магазин косметики временно недоступен.'))];
+    const group=(slot,title)=>card('wide',h('h2',null,title),h('div',{class:'shop'},
+      ITEMS.filter(i=>i.slot===slot).map(i=>{
+        const has=p.owned.includes(i.id), on=p.equipped[slot]===i.id;
+        const preview=slot==='frame'?avatar(p,i.id):h('div',{class:'swatch',style:i.rgb?`background:rgba(${i.rgb},.3);box-shadow:0 0 20px rgba(${i.rgb},.45)`:''},i.icon);
+        return h('div',{class:'good'},preview,h('div',{class:'sm'},i.name),
+          btn(on?'Снять':has?'Надеть':fmt(price(i))+' XC',()=>{
+            if(!has&&!confirm(`Купить «${i.name}» за ${price(i)} XC?`)) return;
+            act('xid_shop',{p_item:i.id},on?'Снято':has?'Применено':'Куплено и применено ✨');
+          },'small'+(on?' primary':'')));
+      })));
+    return [
+      card('passport wide',h('div',{class:'row',style:'gap:16px'},avatar(p,p.equipped.frame),
+        h('div',{class:'grow'},h('b',null,p.nickname),badges(p),h('div',{class:'mut sm'},'Баланс: '+fmt(p.balance)+' XC')))),
+      group('frame','Рамки аватара'),group('badge','Значки'),group('theme','Темы подсветки')
+    ];
+  },
+  sec(p){
+    const mark=()=>draft=true;
+    let ava=p.avatar;
+    const nick=h('input',{class:'inp',value:p.nickname,maxLength:32,oninput:mark});
+    const bio=h('textarea',{class:'inp',value:p.bio,maxLength:300,oninput:mark});
+    const status=h('select',{class:'inp',onchange:mark},['Early Pioneer','Developer'].map(s=>h('option',{value:s,style:'background:#0e101c'},s)));
+    status.value=p.status;
+    const holder=h('div',null,avatar(p,p.equipped.frame));
+    const setAva=v=>{ ava=v; draft=true; holder.replaceChildren(avatar({avatar:v},p.equipped.frame)); };
+    const file=h('input',{type:'file',accept:'image/*',hidden:true,onchange:async()=>{
+      const f=file.files[0]; if(!f) return;
+      try{
+        const img=await createImageBitmap(f), c=h('canvas',{width:192,height:192}), m=Math.min(img.width,img.height);
+        const g=c.getContext('2d'); g.fillStyle='#000'; g.fillRect(0,0,192,192);
+        g.drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,192,192);
+        setAva(c.toDataURL('image/jpeg',.8));
+      }catch(e){ toast('Не удалось прочитать изображение'); }
+    }});
+    const oldP=h('input',{class:'inp',type:'password',placeholder:'Текущий пароль',autocomplete:'current-password',maxLength:72,oninput:mark});
+    const newP=h('input',{class:'inp',type:'password',placeholder:'Новый пароль (от 8 символов)',autocomplete:'new-password',maxLength:72,oninput:mark});
+    return [
+      perimeterCard(),
+      card('',h('h2',null,'Профиль'),
+        h('div',{class:'row wrap'},holder,btn('Загрузить фото',()=>file.click(),'small'),file),
+        h('div',{class:'row wrap',style:'margin-top:8px'},['🛰️','🚀','👨‍🚀','🌌','🤖','🐺'].map(e=>btn(e,()=>setAva(e),'small'))),
+        h('label',{class:'f'},'Никнейм'),nick,h('label',{class:'f'},'Биография'),bio,h('label',{class:'f'},'Статус'),status,
+        h('div',{style:'height:12px'}),
+        btn('Сохранить',async()=>{
+          if(!canMutateProfile()) return toast('Изменение профиля временно запрещено режимом безопасности');
+          draft=false;
+          if(!await act('xid_update_profile',{p_patch:{nickname:nick.value.trim()||p.nickname,bio:bio.value,avatar:ava,status:status.value}},'Профиль сохранён')) draft=true;
+        },'primary')),
+      card('',h('h2',null,'Уведомления'),
+        [['login','Входы в аккаунт'],['coins','Начисления X-Коинов'],['spherotron','Обновления Spherotron']].map(([k,n])=>
+          h('div',{class:'item'},h('span',{class:'grow'},n),
+            h('input',{type:'checkbox',class:'sw',checked:p.prefs[k],'aria-label':n,
+              onchange:async e=>{ if(!await act('xid_update_profile',{p_patch:{prefs:{...p.prefs,[k]:e.target.checked}}})) render(); }})))),
+      card('',h('h2',null,'Активные сессии'),
+        data.sessions.map(s=>h('div',{class:'item'},
+          h('div',{class:'grow'},h('div',null,s.device||'Устройство'),h('div',{class:'mut sm'},'Вход '+when(s.created_at)+' · активность '+when(s.last_seen))),
+          s.current?h('span',{class:'badge'},'текущая'):btn('Завершить',()=>act('xid_revoke_session',{p_session:s.id},'Сессия завершена'),'small danger')))),
+      card('',h('h2',null,'Смена пароля'),oldP,h('div',{style:'height:8px'}),newP,h('div',{style:'height:10px'}),
+        btn('Изменить пароль',async()=>{
+          if(flagOn('emergency_quarantine')) return toast('Смена пароля временно заблокирована протоколом карантина');
+          draft=false;
+          if(!await act('xid_change_password',{p_old:oldP.value,p_new:newP.value},'Пароль изменён')) draft=true;
+          else { oldP.value=''; newP.value=''; }
+        }),
+        h('div',{style:'margin-top:16px'},btn('Выйти из аккаунта',logout,'danger')))
+    ];
+  }
+};
+
+function render(){
+  if(!data) return;
+  draft=false;
+  const p=data.profile, main=$('#main'), y=shownTab===tab?main.scrollTop:0;
+  if(p.equipped.theme) document.body.dataset.theme=p.equipped.theme; else delete document.body.dataset.theme;
+  $('#mode').textContent=LIVE?'● Online':'Demo';
+  $('#hbal').textContent=fmt(p.balance)+' XC';
+  $('#nav').replaceChildren(...TABS.map(([id,ic,n])=>h('button',{type:'button',class:tab===id?'on':'',
+    onclick:()=>{ tab=id; render(); if(LIVE) refresh(true).catch(fail); }},h('span',null,ic),h('span',null,n))));
+  const viewResult=views[tab](p);
+  if(viewResult&&typeof viewResult.then==='function'){
+    viewResult.then(nodes=>{ if(tab=== 'support' && data) { const pg=h('div',{class:'page two'},nodes); main.replaceChildren(pg); } }).catch(e=>toast(e.message));
+    return;
+  }
+  const page=h('div',{class:'page'+(tab==='style'?'':' two')},viewResult);
+  if(shownTab===tab) page.style.animation='none';
+  shownTab=tab;
+  const ann=data.settings?.announcement;
+  const redNotice=flagOn('emergency_quarantine')&&!isAdmin()?h('div',{class:'ann',style:'border-color:rgba(255,45,75,.6);background:rgba(90,0,20,.25)'},QUARANTINE_NOTICE):null;
+  main.replaceChildren(...[redNotice,ann&&h('div',{class:'ann'},'📢 '+ann),page].filter(Boolean));
+  main.scrollTop=y;
+}
+
+function transferModal(){
+  const to=h('input',{class:'inp',placeholder:'XCW-0000-0000-0000',maxLength:18,autocapitalize:'characters'});
+  const sum=h('input',{class:'inp',type:'number',min:1,step:1,inputMode:'numeric',placeholder:'100'});
+  const note=h('input',{class:'inp',placeholder:'Комментарий (необязательно)',maxLength:120});
+  const send=btn('Отправить',async()=>{
+    const n=Number(sum.value);
+    if(!Number.isInteger(n)||n<1) return toast('Введите целую сумму');
+    if(!confirm(`Перевести ${n} XC на счёт ${to.value.trim().toUpperCase()}?`)) return;
+    send.disabled=true;
+    if(await act('xid_transfer',{p_wallet:to.value,p_amount:n,p_note:note.value},r=>'Переведено: '+r.to)) closeModal();
+    send.disabled=false;
+  },'primary');
+  let demoHint=null;
+  if(!LIVE){
+    const other=loadDb().users.find(u=>u.wallet!==data.profile.wallet);
+    if(other) demoHint=btn('Подставить демо-получателя: '+other.nickname,()=>to.value=other.wallet,'small');
+  }
+  modal('Перевод X-Коинов',h('label',{class:'f'},'Номер счёта получателя'),to,demoHint,
+    h('label',{class:'f'},'Сумма, XC'),sum,h('label',{class:'f'},'Комментарий'),note,h('div',{style:'height:14px'}),send);
+}
+function topupModal(){
+  const code=h('input',{class:'inp',placeholder:'Промокод',maxLength:24,autocapitalize:'characters'});
+  modal('Пополнение',
+    h('p',{class:'mut sm'},'Передайте свой номер счёта отправителю или получите ежедневный бонус за активность.'),
+    h('div',{class:'num',style:'margin:12px 0'},data.profile.wallet),
+    h('div',{class:'row wrap'},btn('Скопировать счёт',()=>copy(data.profile.wallet)),
+      btn('🎁 Бонус +'+fmt(bonus())+' XC',async()=>{ if(await act('xid_daily_bonus')) closeModal(); },'primary')),
+    h('label',{class:'f'},'Есть промокод?'),code,h('div',{style:'height:10px'}),
+    btn('Активировать',async()=>{ if(await act('xid_redeem',{p_code:code.value},r=>'Начислено '+fmt(r.amount)+' XC')) closeModal(); }));
+}
+async function logout(){
+  try{ await api('xid_logout',{p_token:token}); }
+  catch(e){ toast('Сервер недоступен: сессия на сервере не завершена'); }
+  signOutLocal();
+}
+
+/* ---------- звёздное небо ---------- */
+(()=>{
+  const c=$('#stars'), g=c.getContext('2d'), still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let stars=[], w=0, ht=0;
+  function size(){
+    const d=Math.min(devicePixelRatio||1,2);
+    w=innerWidth; ht=innerHeight; c.width=w*d; c.height=ht*d; g.setTransform(d,0,0,d,0,0);
+    stars=Array.from({length:Math.min(220,Math.round(w*ht/6000))},()=>({x:Math.random()*w,y:Math.random()*ht,r:Math.random()*1.2+.2,v:Math.random()*.12+.02,p:Math.random()*6.3}));
+    draw(0);
+  }
+  function draw(t){
+    g.clearRect(0,0,w,ht); g.fillStyle='#fff';
+    for(const s of stars){
+      if(!still){ s.y+=s.v; if(s.y>ht) s.y=0; }
+      g.globalAlpha=.35+.35*Math.sin(t/900+s.p);
+      g.beginPath(); g.arc(s.x,s.y,s.r,0,7); g.fill();
+    }
+  }
+  addEventListener('resize',size); size();
+  if(!still) (function loop(t){ draw(t||0); requestAnimationFrame(loop); })();
+})();
+
+/* ---------- старт ---------- */
+setInterval(()=>{ if(token&&data&&!busy&&!document.hidden) refresh(true).catch(e=>{ if(/SESSION_EXPIRED|BANNED:|MAINTENANCE/.test(e.message)) fail(e); }); },7000);
+(async()=>{
+  if(!token) return showAuth();
+  try{ await enter(token); }
+  catch(e){
+    if(String(e.message).includes('SESSION_EXPIRED')) signOutLocal();
+    else { showAuth(); banner(errText(e),''); }
+  }
+})();
+</script>
+</body>
+</html>
